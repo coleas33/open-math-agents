@@ -1,6 +1,7 @@
 import Erdos142Work.Bounds
 import Erdos142Work.RankinFive
 import Erdos142Work.ShellExample
+import Erdos142Work.ConcentratedRecurrence
 
 /-!
 # Erdős 142 research checkpoint
@@ -24,14 +25,17 @@ here are lower bounds for the exact function in formal-conjectures.
 
 ## Five-term lower bound
 
-`Erdos142Work.rankin_lower_bound` in `RankinFive.lean` gives the following
+`Erdos142Work.rankin_lower_bound_refined` in `RankinFive.lean` gives the following
 inequality for every N ≥ 2 and k ≥ 5.
 
-    N * exp(−26 * (ln N)^(1/3)) ≤ r_k(N).
+    N * exp(−(19/2) * (ln N)^(1/3)) ≤ r_k(N).
 
-The integer version, `rankin_five_all`, bounds the density loss by a factor
-of 2^(26 floor(cuberoot(floor(log₂ N)))). The explicit constant comes from
-the estimates in `RankinScales.lean`. This formalizes the classical Rankin
+The integer version, `rankin_five_all_refined`, bounds the density loss by a factor
+of 2^(12 floor(cuberoot(floor(log₂ N)))). `AdaptiveScales.lean` chooses a larger
+inner digit box to control the ratio between its encoded range and the size of the
+outer box. `SmallScale.lean` covers the first three cubic logarithmic scales with
+ternary digits. `AdaptiveReal.lean` converts the result to natural logarithms.
+The previous proof gave the constant 26. This formalizes the classical Rankin
 lower-bound rate for five terms. O'Bryant's published result gives a sharper
 estimate. The asymptotic equivalent requested in problem 142 remains open.
 
@@ -49,9 +53,27 @@ One finite example in `ShellExample.lean` selects 31 points in a 5×5×5 box
 using squared norms 10, 12, 14, 17, 19 and 21. Lean checks the radius set and
 the point count directly.
 
-A next step toward sharper estimates is to bound the variance of the squared
-norm in the digit box. A concentration estimate would locate many points in a
-shorter interval of squared radii for the averaging argument.
+## Concentration of squared radii
+
+`BoxVariance.lean` calculates the exact second central moment of the squared
+radius for uniformly sampled digits. `Concentration.lean` deduces that at least
+half the box lies in 2H+1 consecutive squared-norm levels whenever
+H² ≥ 2d(m−1)⁴, for positive H and m. The full box has d(m−1)²+1 possible
+integer levels in its bounding interval. `ShellBand.lean` applies the shorter
+interval to the five-term shell-counting argument.
+`ConcentratedRecurrence.lean` allows each of the two boxes to use the smaller
+of its full-range and concentrated counting factors.
+
+For example, in a four-dimensional box with five digits per coordinate, 478 of
+625 points have squared norm from 9 through 36. For the six radii used in
+`ShellExample.lean`, averaging over this band proves r₅(3281) ≥ 74. Averaging
+over the full range with the same parameters gives 50. These are bounds from
+this particular construction. The improvement to the all-interval constant
+above comes from the digit-box parameters and the logarithm estimate.
+
+The next quantitative step is to optimize the box dimensions together with
+the concentrated sphere counts and track the factors that grow as powers of
+log N. O'Bryant's published estimate provides a comparison at that precision.
 
 Problem statement:
 https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/142.lean
@@ -67,7 +89,7 @@ the absolute path of the directory containing Erdos142Work and run:
 
 ```sh
 export LEAN_PATH="$WORK${LEAN_PATH:+:$LEAN_PATH}"
-for name in ProgressionProduct Extremal PrimeDigits Bounds QuadraticSphere ShellCount QuadraticSeed RankinShell ShellExample RankinRecurrence RankinScales RankinFive; do
+for name in ProgressionProduct Extremal PrimeDigits Bounds QuadraticSphere ShellCount QuadraticSeed RankinShell RankinRecurrence RankinScales ShellBand BoxVariance Concentration ShellExample ConcentratedRecurrence AdaptiveScales SmallScale AdaptiveReal RankinFive; do
   lake env lean -R "$WORK" -o "$WORK/Erdos142Work/$name.olean" "$WORK/Erdos142Work/$name.lean" || exit 1
 done
 lake env lean -R "$WORK" "$WORK/Erdos142Work/Checkpoint.lean"
@@ -88,3 +110,10 @@ lake env lean -R "$WORK" "$WORK/Erdos142Work/Checkpoint.lean"
 #print axioms Erdos142Work.sixLevelShell_le_r5
 #print axioms Erdos142Work.rankin_five_all
 #print axioms Erdos142Work.rankin_lower_bound
+#print axioms Erdos142Work.box_centered_sum_eq
+#print axioms Erdos142Work.exists_half_shellBand
+#print axioms Erdos142Work.rankin_concentrated_shell
+#print axioms Erdos142Work.rankin_concentrated_two_stage
+#print axioms Erdos142Work.sixLevelBand_le_r5
+#print axioms Erdos142Work.rankin_five_all_refined
+#print axioms Erdos142Work.rankin_lower_bound_refined

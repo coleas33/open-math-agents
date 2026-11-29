@@ -12,7 +12,7 @@ theorem maxCard_mono_interval {k : ℕ} (hk : 2 ≤ k) {M N : ℕ} (h : M ≤ N)
   rw [← hc]
   exact card_le_maxCard_range hk (ha.trans (range_mono h)) hf
 
-private theorem exists_large_lattice_sphere (n m : ℕ) :
+theorem exists_large_lattice_sphere (n m : ℕ) :
     ∃ r, m^n ≤ (n*(m-1)^2+1) * (Behrend.sphere n m r).card := by
   obtain ⟨r,_,hs⟩ := exists_large_translatedShell (Behrend.box n m)
     (fun x => ∑ i, x i ^ 2) {0} (R := 0) (fun _ hx => Behrend.sum_sq_le_of_mem_box hx)
