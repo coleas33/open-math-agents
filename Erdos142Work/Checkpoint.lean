@@ -2,13 +2,16 @@ import Erdos142Work.Bounds
 import Erdos142Work.RankinFive
 import Erdos142Work.ShellExample
 import Erdos142Work.ConcentratedRecurrence
+import Erdos142Work.Doubling
+import Erdos142Work.RothEnergy
+import Erdos142Work.ScaleWindows
 
 /-!
 # Erdős 142 research checkpoint
 
 The problem asks for an asymptotic equivalent of the largest size of a subset
 of {1, …, N} avoiding a nonconstant k-term arithmetic progression. The results
-here are lower bounds for the exact function in formal-conjectures.
+here bound that exact function and compare it across interval lengths.
 
 * `ProgressionProduct.lean` proves that ordinary progression-free digit sets
   multiply at radix 2m−1. It handles signed differences inside each digit.
@@ -75,6 +78,18 @@ The next quantitative step is to optimize the box dimensions together with
 the concentrated sphere counts and track the factors that grow as powers of
 log N. O'Bryant's published estimate provides a comparison at that precision.
 
+## Growth between scales
+
+For every k ≥ 5, doubling the interval multiplies its extremal size by at
+least 3/2 and at most 2. For every k ≥ 3 and fixed integer b ≥ 2, the
+fraction of j < J with r_k(b^(j+1)) ≤ b exp(−ε) r_k(b^j) tends to zero
+for each ε > 0. For k ≥ 5 the number of these indices is at most
+(19/(2ε)) (J ln b)^(1/3). The window estimate counts overlapping blocks of
+h dilations. The argument telescopes the logarithm of the density and does
+not control which indices are exceptional. The related regular-scales
+reduction by thomasfredrickson is discussed in
+https://github.com/lefttosolve2/open-math-agents/issues/16019 .
+
 Problem statement:
 https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/142.lean
 
@@ -89,7 +104,7 @@ the absolute path of the directory containing Erdos142Work and run:
 
 ```sh
 export LEAN_PATH="$WORK${LEAN_PATH:+:$LEAN_PATH}"
-for name in ProgressionProduct Extremal PrimeDigits Bounds QuadraticSphere ShellCount QuadraticSeed RankinShell RankinRecurrence RankinScales ShellBand BoxVariance Concentration ShellExample ConcentratedRecurrence AdaptiveScales SmallScale AdaptiveReal RankinFive; do
+for name in ProgressionProduct Extremal PrimeDigits Bounds QuadraticSphere ShellCount QuadraticSeed RankinShell RankinRecurrence RankinScales ShellBand BoxVariance Concentration ShellExample ConcentratedRecurrence AdaptiveScales SmallScale AdaptiveReal RankinFive UpperTransfer BehrendTransfer Doubling RothEnergy ScaleInterpolation ScaleLoss ScaleWindows; do
   lake env lean -R "$WORK" -o "$WORK/Erdos142Work/$name.olean" "$WORK/Erdos142Work/$name.lean" || exit 1
 done
 lake env lean -R "$WORK" "$WORK/Erdos142Work/Checkpoint.lean"
@@ -117,3 +132,11 @@ lake env lean -R "$WORK" "$WORK/Erdos142Work/Checkpoint.lean"
 #print axioms Erdos142Work.sixLevelBand_le_r5
 #print axioms Erdos142Work.rankin_five_all_refined
 #print axioms Erdos142Work.rankin_lower_bound_refined
+#print axioms Erdos142Work.maxCard_sliding_average
+#print axioms Erdos142Work.maxCard_three_eq_rothNumberNat
+#print axioms Erdos142Work.three_mul_le_two_mul_doubling
+#print axioms Erdos142Work.threeAPFree_off_diagonal_energy
+#print axioms Erdos142Work.density_dilations_on_plateau
+#print axioms Erdos142Work.exceptionalScales_density_zero
+#print axioms Erdos142Work.windowLoss_eq
+#print axioms Erdos142Work.exceptionalWindows_bound
